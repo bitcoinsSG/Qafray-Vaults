@@ -1,0 +1,84 @@
+#!/bin/bash
+set -e
+
+# Qafray Vault - Main CLI Entry Point
+# Post-Quantum Cryptographic Vault System
+
+# Get script directory for relative imports
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
+# Source common utilities
+source "$PROJECT_ROOT/lib/common/utils.sh"
+source "$PROJECT_ROOT/lib/common/config.sh"
+source "$PROJECT_ROOT/lib/crypto/registry.sh"
+
+# Initialize configuration
+init_config
+
+# Function to display help message
+show_help() {
+    cat << EOF
+Qafray Vault - Quantum-Resistant Bitcoin Ownership Proof System
+
+Usage: $0 [command] [options]
+
+CRYPTOGRAPHIC COMMANDS:
+  genkey         Generate a post-quantum key pair
+  sign           Sign a message with a private key
+  verify         Verify a message with a public key
+  list           List available algorithms
+
+BITCOIN COMMANDS:
+  create-wallet  Create new Electrum wallet
+  get-address    Get wallet address
+  create-tx      Create Bitcoin transaction with OP_RETURN
+  prove          Generate ownership proof
+  verify-proof   Verify ownership proof
+
+UTILITY COMMANDS:
+  config         Show configuration
+  help           Display this help message
+
+For detailed command help: $0 [command] --help
+
+Examples:
+  $0 genkey --algorithm sphincs.sha2.192.fast
+  $0 list --family sphincs
+  $0 create-wallet --name my-wallet
+EOF
+    exit 0
+}
+
+# Parse main command
+COMMAND="${1:-help}"
+shift || true
+
+case "$COMMAND" in
+    # Cryptographic operations
+    genkey|sign|verify|list)
+        source "$PROJECT_ROOT/lib/crypto/crypto-interface.sh"
+        crypto_command "$COMMAND" "$@"
+        ;;
+    
+    # Bitcoin operations  
+    create-wallet|get-address|create-tx|prove|verify-proof)
+        source "$PROJECT_ROOT/lib/bitcoin/bitcoin-interface.sh"
+        bitcoin_command "$COMMAND" "$@"
+        ;;
+    
+    # Utility operations
+    config)
+        show_config "$@"
+        ;;
+    
+    help|--help|-h)
+        show_help
+        ;;
+    
+    *)
+        echo "Error: Unknown command '$COMMAND'"
+        echo "Run '$0 help' for usage information"
+        exit 1
+        ;;
+esac

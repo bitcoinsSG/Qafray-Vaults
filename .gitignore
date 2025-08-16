@@ -1,0 +1,4 @@
+# Optional: protect all sensitive data in pqc-data except public keys
+pqc-data/*
+!pqc-data/*.pub
+!pqc-data/.gitkeep
